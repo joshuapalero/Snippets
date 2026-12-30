@@ -1,80 +1,42 @@
 # Snippets Vault
 
-A secure, multi-user code snippet management web application. Store, organize, and manage your code snippets with syntax highlighting and enterprise-grade authentication.
+A private, multi-user code snippet manager built to store, organize, and browse reusable code blocks with OAuth authentication, strict per-user isolation, and Prism syntax highlighting.
 
-## Features
+---
 
-- **Secure Vault**: Store your code snippets privately with strict data isolation
-- **Multi-User Support**: Sign in with GitHub, Google, or Facebook
-- **Syntax Highlighting**: Beautiful code display for multiple programming languages
-- **Fast & Reliable**: Optimized server actions for lightning-fast saves and retrieval
-- **Professional Environment**: Manage snippets in an intuitive dashboard
+## Why This Project Exists
 
-## Tech Stack
+Useful commands, configuration templates, and helper functions easily get scattered across local scratchpads, chat threads, and untitled gists. Snippets Vault brings them into a single fast, authenticated workspace where every developer's saved snippets stay strictly scoped to their own account.
 
-- **Frontend**: Next.js 16 with React 19, Tailwind CSS
-- **Backend**: Next.js App Router with server actions
-- **Database**: PostgreSQL (Neon) with Drizzle ORM
-- **Authentication**: Better Auth with social providers (GitHub, Google, Facebook)
-- **Validation**: React Hook Form + Zod
-- **Hosting**: Deployed on Vercel
+---
 
-## Getting Started
+## How It Keeps Snippets Organized & Secure
 
-### Prerequisites
-- Node.js 18+
-- PostgreSQL database (e.g., Neon)
-- OAuth credentials for at least one social provider
+### 1. Multi-Provider OAuth & Protected Routes
+- Uses **Better Auth** with the Drizzle PostgreSQL adapter (`user`, `session`, `account`, and `verification` tables) for **GitHub**, **Google**, and **Facebook** sign-in.
+- Gates private routes with Next.js 16 `src/proxy.ts`, redirecting unauthenticated requests for `/dashboard` and `/create` back to `/sign-in`.
 
-### Installation
+### 2. Server-Validated Actions & Tenant Isolation
+- Snippet creation (`createSnippet`), listing (`getSnippets`), and deletion (`deleteSnippet`) run as **Next.js Server Actions** that verify the active session with `auth.api.getSession()`.
+- Validates incoming snippet fields (`title`, `code`, `language`) on both client and server with **Zod** (`snippetSchema`).
+- Scopes every database read and delete to `snippets.userId === session.user.id` in Neon PostgreSQL so users can never view or remove another user's snippets.
 
-1. Clone the repository
-2. Install dependencies:
-```bash
-npm install
-```
+### 3. Readable Code Display & Fast Authoring
+- Renders saved snippets with `react-syntax-highlighter` using the Prism `atomDark` theme.
+- Pairs React Hook Form + Zod validation with instant toast feedback via Sonner.
+- Revalidates `/dashboard` immediately after every create or delete mutation.
 
-3. Set up environment variables (`.env.local`):
-```env
-BETTER_AUTH_SECRET=your-secret-key
-BETTER_AUTH_URL=http://localhost:3000
-DATABASE_URL=your-neon-postgres-url
+---
 
-# Social providers
-GITHUB_CLIENT_ID=your-github-client-id
-GITHUB_CLIENT_SECRET=your-github-client-secret
-GOOGLE_CLIENT_ID=your-google-client-id
-GOOGLE_CLIENT_SECRET=your-google-client-secret
-FACEBOOK_CLIENT_ID=your-facebook-client-id
-FACEBOOK_CLIENT_SECRET=your-facebook-client-secret
-```
+## Technology Stack
 
-4. Run the development server:
-```bash
-npm run dev
-```
+- **Web App:** Next.js 16 (App Router & Server Actions), React 19 (React Compiler), TypeScript, Tailwind CSS v4, shadcn / Base UI & Radix UI, Lucide Icons, Sonner
+- **Auth & Data:** Better Auth (GitHub, Google, Facebook OAuth), Drizzle ORM, Neon Serverless PostgreSQL
+- **State, Forms & Code Rendering:** TanStack Query, Zustand, React Hook Form, Zod, `react-syntax-highlighter` (Prism `atomDark`)
+- **Hosting:** Vercel
 
-5. Open [http://localhost:3000](http://localhost:3000) in your browser
-
-## Available Scripts
-
-- `npm run dev` - Start development server
-- `npm run build` - Build for production
-- `npm start` - Run production server
-- `npm run lint` - Run ESLint
-
-## Project Structure
-
-- `/src/app` - Next.js pages and routes
-- `/src/components` - Reusable React components
-- `/src/db` - Database schema and connection
-- `/src/lib` - Utilities, authentication, and server actions
-- `/public` - Static assets
+---
 
 ## Live Demo
 
-Visit [https://snippets-ebon-two.vercel.app](https://snippets-ebon-two.vercel.app)
-
-## License
-
-MIT
+Visit [snippets-ebon-two.vercel.app](https://snippets-ebon-two.vercel.app)
